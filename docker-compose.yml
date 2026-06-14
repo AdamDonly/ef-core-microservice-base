@@ -1,0 +1,167 @@
+services:
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: librental-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - librental-net
+
+  books-db:
+    image: postgres:17
+    container_name: librental-books-db
+    environment:
+      POSTGRES_DB: booksdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - books-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d booksdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - librental-net
+
+  basket-db:
+    image: postgres:17
+    container_name: librental-basket-db
+    environment:
+      POSTGRES_DB: basketdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - basket-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d basketdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - librental-net
+
+  users-db:
+    image: postgres:17
+    container_name: librental-users-db
+    environment:
+      POSTGRES_DB: usersdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - users-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d usersdb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - librental-net
+
+  books-api:
+    build:
+      context: ./src
+      dockerfile: services/Books/Books.API/Dockerfile
+    container_name: librental-books-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__BooksDb: "Host=books-db;Database=booksdb;Username=postgres;Password=postgres"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+    ports:
+      - "5283:8080"
+    depends_on:
+      books-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - librental-net
+
+  basket-api:
+    build:
+      context: ./src
+      dockerfile: services/Basket/Basket.API/Dockerfile
+    container_name: librental-basket-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__BasketDb: "Host=basket-db;Database=basketdb;Username=postgres;Password=postgres"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+    ports:
+      - "5218:8080"
+    depends_on:
+      basket-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - librental-net
+
+  users-api:
+    build:
+      context: ./src
+      dockerfile: services/Users/Users.API/Dockerfile
+    container_name: librental-users-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__UsersDb: "Host=users-db;Database=usersdb;Username=postgres;Password=postgres"
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: guest
+      RabbitMQ__Password: guest
+    ports:
+      - "5208:8080"
+    depends_on:
+      users-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - librental-net
+
+  gateway:
+    build:
+      context: ./src/Gateway
+      dockerfile: Dockerfile
+    container_name: librental-gateway
+    environment:
+      ASPNETCORE_ENVIRONMENT: Docker
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "5004:8080"
+    depends_on:
+      - books-api
+      - basket-api
+      - users-api
+    networks:
+      - librental-net
+
+volumes:
+  rabbitmq-data:
+  books-db-data:
+  basket-db-data:
+  users-db-data:
+
+networks:
+  librental-net:
+    driver: bridge

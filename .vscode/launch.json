@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Books API",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/services/Books/Books.API/Books.API.csproj"
+        },
+        {
+            "name": "Basket API",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/services/Basket/Basket.API/Basket.API.csproj"
+        },
+        {
+            "name": "Gateway",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/Gateway/Gateway.csproj"
+        },
+        {
+            "name": "Users API",
+            "type": "dotnet",
+            "request": "launch",
+            "projectPath": "${workspaceFolder}/src/services/Users/Users.API/Users.csproj"
+        },
+    ]
+}

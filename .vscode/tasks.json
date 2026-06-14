@@ -1,0 +1,35 @@
+{
+    "version": "2.0.0",
+    "tasks": [        
+        {
+            "label": "gateway",
+            "type": "process", 
+            "command": "dotnet", 
+            "args": [
+                "run",
+                "--project", 
+                "${workspaceFolder}/src/Gateway/Gateway.csproj"
+            ]
+        },
+        {
+            "label": "booksapi",
+            "type": "process", 
+            "command": "dotnet", 
+            "args": [
+                "run",
+                "--project", 
+                "${workspaceFolder}/src/services/Books/Books.API/Books.API.csproj"
+            ]
+        },
+        {
+            "label": "usersapi",
+            "type": "process", 
+            "command": "dotnet", 
+            "args": [
+                "run",
+                "--project", 
+                "${workspaceFolder}/src/services/Users/Users.API/Users.API.csproj"
+            ]
+        } 
+    ]
+}

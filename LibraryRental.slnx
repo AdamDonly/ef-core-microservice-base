@@ -1,0 +1,28 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Contracts/Contracts.csproj" />
+    <Project Path="src/Gateway/Gateway.csproj" />
+  </Folder>
+  <Folder Name="/src/services/" />
+  <Folder Name="/src/services/Basket/">
+    <Project Path="src/services/Basket/Basket.API/Basket.API.csproj" />
+    <Project Path="src/services/Basket/Basket.Application/Basket.Application.csproj" />
+    <Project Path="src/services/Basket/Basket.Domain/Basket.Domain.csproj" />
+    <Project Path="src/services/Basket/Basket.Infrastructure/Basket.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/services/Books/">
+    <Project Path="src/services/Books/Books.API/Books.API.csproj" />
+    <Project Path="src/services/Books/Books.Application/Books.Application.csproj" />
+    <Project Path="src/services/Books/Books.Domain/Books.Domain.csproj" />
+    <Project Path="src/services/Books/Books.Infrastructure/Books.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/services/Users/">
+    <Project Path="src/services/Users/Users.API/Users.API.csproj" />
+    <Project Path="src/services/Users/Users.Application/Users.Application.csproj" />
+    <Project Path="src/services/Users/Users.Domain/Users.Domain.csproj" />
+    <Project Path="src/services/Users/Users.Infrastructure/Users.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/Kernel/Kernel.csproj" />
+  </Folder>
+</Solution>
